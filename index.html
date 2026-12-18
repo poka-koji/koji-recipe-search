@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ぽか　麹レシピ｜レシピ検索</title>
+  <meta name="description" content="麹の種類や料理の種類からレシピを探せるページです。">
+  <meta name="theme-color" content="#e9ebe0">
+  <!-- 安全のためのルール：このページが読みこんでよいのは「自分のファイル」と「Googleフォント」だけ -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow"> <!-- 検索にのせない印（インスタに貼るときに消す） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Instagramアプリ内で開いたときだけ出るお知らせ -->
+  <div class="notice" id="notice" hidden>
+    <p>右上の「…」から<br><b>外部ブラウザで開く</b>と見やすいよ</p>
+    <button class="notice-close" id="noticeClose" aria-label="お知らせを閉じる">×</button>
+  </div>
+
+  <header class="site-header">
+    <p class="site-kicker">レシピ検索</p>
+    <h1 class="site-title">ぽか　麹レシピ</h1>
+    <div class="title-rule" aria-hidden="true"><span></span></div>
+  </header>
+
+  <main>
+    <!-- STEP1：えらぶ -->
+    <section class="step" id="step1">
+      <div class="step-head">
+        <span class="step-badge">STEP 1</span>
+        <h2 class="step-title">どれから探す？</h2>
+      </div>
+
+      <div class="switch" role="tablist" aria-label="えらび方">
+        <button class="switch-btn" role="tab" id="tabKoji" aria-selected="true">麹からえらぶ</button>
+        <button class="switch-btn" role="tab" id="tabDish" aria-selected="false">料理からえらぶ</button>
+      </div>
+
+      <ul class="choice-grid" id="kojiGrid" role="tabpanel" aria-labelledby="tabKoji"></ul>
+      <ul class="choice-grid" id="dishGrid" role="tabpanel" aria-labelledby="tabDish" hidden></ul>
+    </section>
+
+    <!-- STEP2：レシピを見る -->
+    <section class="step" id="step2" hidden>
+      <button class="back-btn" id="backBtn">
+        <span aria-hidden="true">←</span> <span class="back-label">えらび直す</span>
+      </button>
+      <div class="step-head">
+        <span class="step-badge">STEP 2</span>
+        <h2 class="step-title" id="step2Title"></h2>
+      </div>
+
+      <div class="block" id="reelBlock">
+        <h3 class="block-title">リール<small>タップでInstagramが開きます</small></h3>
+        <ul class="reel-grid" id="reelGrid"></ul>
+      </div>
+
+      <div class="block" id="cardBlock">
+        <h3 class="block-title">レシピカード<small>タップで大きく見られます</small></h3>
+        <ul class="card-grid" id="cardGrid"></ul>
+      </div>
+
+      <p class="empty" id="emptyMsg" hidden>レシピはただいま準備中です。</p>
+
+      <button class="back-btn back-btn--bottom" id="backBtn2">
+        <span aria-hidden="true">←</span> <span class="back-label">えらび直す</span>
+      </button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© ぽか　麹レシピ</p>
+  </footer>
+
+  <!-- レシピカードを大きく見る画面 -->
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="レシピカード">
+    <button class="viewer-close" id="viewerClose" aria-label="閉じる">×</button>
+    <div class="viewer-stage" id="viewerStage">
+      <img id="viewerImg" alt="">
+    </div>
+    <div class="viewer-bar">
+      <button class="viewer-nav" id="viewerPrev" aria-label="前のカード">‹</button>
+      <p class="viewer-caption"><span id="viewerTitle"></span><span class="viewer-count" id="viewerCount"></span></p>
+      <button class="viewer-nav" id="viewerNext" aria-label="次のカード">›</button>
+    </div>
+    <p class="viewer-hint">左右にスワイプで切りかえ・下にスワイプで閉じる</p>
+  </div>
+
+  <script src="recipes.js"></script>
+  <script src="app.js"></script>
+  <script src="load-check.js"></script>
+</body>
+</html>

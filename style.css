@@ -1,0 +1,406 @@
+/* =========================================================
+   デザイン（色や文字の大きさ）
+   色を変えたいときは、下の :root の中だけ変えればOKです。
+   ========================================================= */
+:root {
+  /* ----- 色（白 × くすんだ黄緑） ----- */
+  --bg: #e9ebe0;          /* 背景（くすんだ黄緑・うすめ） */
+  --paper: #fdfdf9;       /* カードの白（少しあたたかい白） */
+  --tint: #dde0d1;        /* 少し濃い黄緑（切りかえボタンの台・小さな札） */
+  --line: #d3d6c5;        /* 細い線 */
+  --line-strong: #b6baa4; /* 少し濃い線（タイトル下の仕切り） */
+  --text: #4a4a46;        /* 文字（やわらかい墨色） */
+  --text-soft: #7c7c76;   /* うすい文字（補足） */
+  --green: #8f9c7a;       /* さし色（タイトル下の葉っぱ） */
+  --dark: #5b5b56;        /* 濃いグレー（STEPの札・お知らせ・ボタン） */
+  --radius: 18px;
+
+  /* ----- 文字 ----- */
+  --font: "Klee One", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-head: var(--font); /* 見出しの文字（ふつうは本文と同じ） */
+  --w-normal: 600;  /* ふつうの文字の太さ（Klee One のいちばん太い 600） */
+  --w-bold: 600;    /* 見出しの太さ */
+  --stroke: 0.4px;  /* 文字のふちどり（大きくすると太く見える。0 でふちどりなし） */
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.7;
+  font-weight: var(--w-normal);
+  -webkit-text-stroke: var(--stroke) currentColor; /* Klee One を少し太く見せる */
+}
+h1, h2, h3, b, strong { font-weight: var(--w-bold); }
+.site-title, .step-title, .choice-name, .block-title { font-family: var(--font-head); }
+
+/* 画面が広いとき（パソコン）は、スマホ幅で真ん中に表示 */
+header, main, footer {
+  max-width: 520px;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+button { font-family: inherit; color: inherit; cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; }
+img { display: block; max-width: 100%; }
+
+/* ---------- お知らせ ---------- */
+.notice {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 10px 10px 18px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.notice[hidden] { display: none; }
+.notice p { margin: 0; flex: 1; }
+.notice-close {
+  flex: none;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* ---------- 読みこめなかったときのお知らせ ---------- */
+.load-error {
+  margin: 20px 0;
+  padding: 16px 18px;
+  border: 1px solid #e3c9a8;
+  border-radius: var(--radius);
+  background: #fff8ef;
+  font-size: 15px;
+}
+.load-error p { margin: 6px 0 0; }
+
+/* ---------- ヘッダー ---------- */
+.site-header {
+  padding-top: 40px;
+  padding-bottom: 8px;
+  text-align: center;
+}
+.site-kicker {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 2px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--text-soft);
+  font-size: 13px;
+  letter-spacing: .15em;
+}
+.site-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.45;
+  letter-spacing: .08em;
+}
+/* タイトル下の仕切り：細い線のまんなかに、小さな葉っぱ */
+.title-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.title-rule::before,
+.title-rule::after {
+  content: "";
+  width: 48px;
+  height: 1px;
+  background: var(--line-strong);
+}
+.title-rule span {
+  width: 11px; height: 11px;
+  border-radius: 0 100% 0 100%;
+  background: var(--green);
+  opacity: .8;
+  transform: rotate(-45deg);
+}
+
+/* ---------- STEP 見出し ---------- */
+.step { padding: 24px 0 8px; }
+.step[hidden] { display: none; }
+.step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; } /* 札と見出しを横一列に */
+.step-badge {
+  flex: none;
+  display: inline-block;
+  padding: 1px 12px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: .1em;
+}
+.step-title {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* ---------- STEP1：切りかえボタン ---------- */
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--tint);
+}
+.switch-btn {
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 16px;
+  font-weight: var(--w-bold);
+}
+.switch-btn[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(60, 60, 56, .14);
+}
+
+/* ---------- STEP1：えらぶカード ---------- */
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.choice-grid[hidden] { display: none; }
+.choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 168px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: left;
+  box-shadow: 0 2px 0 var(--line);
+  transition: transform .15s, box-shadow .15s;
+}
+.choice-card:active { transform: translateY(2px); box-shadow: 0 0 0 var(--line); }
+.choice-card:disabled { background: transparent; box-shadow: none; border-style: dashed; cursor: default; }
+.choice-card:disabled > * { opacity: .55; }
+.koji-dot {
+  width: 30px; height: 30px;
+  margin-bottom: 10px;
+  border-radius: 50% 50% 48% 52% / 55% 45% 55% 45%; /* ころんとした麹の粒 */
+  background: var(--accent, var(--text));
+}
+.choice-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; } /* 名前は左上・写真は右上 */
+.choice-top .choice-name { padding-top: 4px; }
+.koji-photo {
+  flex: none;
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--tint);
+}
+.dish-icon {
+  flex: none;
+  width: 44px; height: 44px;
+  margin: -2px -4px 0 0;
+  color: var(--accent, var(--text));
+}
+.choice-name { font-size: 20px; font-weight: var(--w-bold); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.choice-memo { margin: 8px 0 12px; font-size: 13px; line-height: 1.6; color: var(--text-soft); }
+.choice-count {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  font-size: 13px;
+}
+
+/* ---------- STEP2 ---------- */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.back-btn--bottom { display: flex; width: 100%; justify-content: center; margin-top: 8px; }
+
+.block { margin-bottom: 30px; }
+.block[hidden] { display: none; }
+.block-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 18px;
+}
+.block-title small { font-size: 13px; color: var(--text-soft); font-weight: var(--w-normal); }
+
+/* リール */
+.reel-grid, .card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.reel-link, .card-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  text-align: left;
+}
+.thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tint);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.reel-link .thumb { aspect-ratio: 9 / 16; } /* リールの表紙と同じたて長 */
+.card-btn .thumb { aspect-ratio: 9 / 16; border: 1px solid var(--line); } /* ストーリーズと同じたて長 */
+.thumb-tag {
+  position: absolute;
+  right: 8px; bottom: 8px; /* 右下に（左側のタイトル文字にかぶらないように） */
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.92);
+  font-size: 12px;
+}
+.item-title { margin: 8px 2px 0; font-size: 14px; line-height: 1.55; }
+.item-tag {
+  display: inline-block;
+  margin: 4px 2px 0;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.empty {
+  margin: 10px 0 30px;
+  padding: 28px 16px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--text-soft);
+}
+.empty[hidden] { display: none; }
+
+/* ---------- フッター ---------- */
+.site-footer {
+  padding-top: 24px;
+  padding-bottom: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+/* ---------- 大きく見る画面 ---------- */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: rgba(44, 44, 41, .94);
+  color: #fff;
+  touch-action: none;
+}
+.viewer[hidden] { display: none; }
+.viewer-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 2;
+  width: 52px; height: 52px;
+  border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+}
+.viewer-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 72px 16px 8px;
+  min-height: 0;
+}
+.viewer-stage img {
+  max-height: 100%;
+  border-radius: 10px;
+  transition: transform .2s, opacity .2s;
+}
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 8px 12px 0;
+}
+.viewer-nav {
+  flex: none;
+  width: 52px; height: 52px;
+  border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+}
+.viewer-nav:disabled { opacity: .25; cursor: default; }
+.viewer-caption { flex: 1; margin: 0; text-align: center; font-size: 15px; line-height: 1.5; }
+.viewer-count { display: block; font-size: 12px; opacity: .75; }
+.viewer-hint {
+  margin: 6px 0 0;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 12px;
+  opacity: .6;
+}
+
+/* 動きを減らす設定の人には、アニメーションなし */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* タップしたあとに出る青いわく → ページの色に合わせた落ちついたわくに */
+button:focus { outline: none; }
+button:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }

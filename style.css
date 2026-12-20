@@ -404,3 +404,11 @@ img { display: block; max-width: 100%; }
 /* タップしたあとに出る青いわく → ページの色に合わせた落ちついたわくに */
 button:focus { outline: none; }
 button:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
+
+/* ほかのサイトに埋めこまれたとき（app.js の対策）：中身を隠してボタンだけ出す */
+.is-framed body > *:not(.framed-notice) { display: none !important; }
+.framed-notice { max-width: 420px; margin: 60px auto; padding: 24px; text-align: center; }
+.framed-notice a {
+  display: inline-block; margin-top: 12px; padding: 12px 22px;
+  border-radius: 999px; background: var(--dark); color: #fff; text-decoration: none;
+}

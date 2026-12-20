@@ -6,6 +6,24 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- ほかのサイトに埋めこまれたときの対策 ----------
+     このページがほかのサイトの中に表示されていたら、中身を隠して
+     「このページを開く」ボタンだけを出します（だまして押させる悪用を防ぐ） */
+  if (window.top !== window.self) {
+    document.documentElement.classList.add("is-framed");
+    var framed = document.createElement("div");
+    framed.className = "framed-notice";
+    framed.innerHTML = '<p>このページは、ほかのサイトの中では表示できません。</p>';
+    var openLink = document.createElement("a");
+    openLink.href = location.href;
+    openLink.target = "_top";
+    openLink.rel = "noopener";
+    openLink.textContent = "ぽか　麹レシピを開く";
+    framed.appendChild(openLink);
+    document.body.appendChild(framed);
+    return; // ここから下（レシピの表示）は動かさない
+  }
   var SITE = "ぽか　麹レシピ";
 
   // recipes.js のデータ（書き忘れがあっても止まらないように）
@@ -181,7 +199,9 @@
   function route() {
     var parts = location.hash.replace(/^#/, "").split("/");
     var mode = MODES[parts[0]] ? parts[0] : "koji";
-    var name = parts[1] ? decodeURIComponent(parts[1]) : "";
+    var name = "";
+    try { name = parts[1] ? decodeURIComponent(parts[1]) : ""; }
+    catch (e) { name = ""; } // こわれた文字のアドレスは、最初の画面を出す
     var known = MODES[mode].types.some(function (t) { return t.name === name; });
     var step = name && known ? 2 : 1;
     if (step === 2) showStep2(mode, name); else showStep1(mode);
@@ -227,6 +247,7 @@
   }
 
   function openViewer(i) {
+    if (!(i >= 0 && i < cards().length && i === Math.floor(i))) return; // ありえない番号は開かない
     index = i;
     lastFocus = document.activeElement;
     render();

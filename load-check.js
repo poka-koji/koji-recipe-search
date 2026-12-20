@@ -1,5 +1,5 @@
 /* データが読みこめなかったときのお知らせ（書きまちがい・開き方のチェック用） */
-if (typeof KOJI_TYPES === "undefined" || !document.querySelector(".choice-card")) {
+if (window.top === window.self && (typeof KOJI_TYPES === "undefined" || !document.querySelector(".choice-card"))) {
   var box = document.createElement("div");
   box.className = "load-error";
   box.innerHTML =

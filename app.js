@@ -5,6 +5,15 @@
 (function () {
   "use strict";
 
+  /* ---------- リンクしてよいサイト ----------
+     リールのリンクは、ここに書いたサイトのものだけ表示されます。
+     増やすときは、https:// からサイト名までを1行足します（最後に / はつけない）
+     例： "https://www.youtube.com", */
+  var ALLOWED_SITES = [
+    "https://www.instagram.com",
+    "https://instagram.com",
+  ];
+
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------- ほかのサイトに埋めこまれたときの対策 ----------
@@ -45,10 +54,13 @@
   }
 
   // リンクと画像の安全チェック（変なアドレスはページに出さない）
-  // リンク：https:// で始まるものだけ ／ 画像：images/ フォルダの中のものだけ
+  // リンク：上の ALLOWED_SITES のサイトだけ ／ 画像：images/ フォルダの中のものだけ
   function safeLink(u) {
-    u = String(u == null ? "" : u).trim();
-    return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
+    try {
+      var url = new URL(String(u == null ? "" : u).trim());
+      var ok = url.protocol === "https:" && ALLOWED_SITES.indexOf(url.origin) !== -1 && !url.username && !url.password;
+      return ok ? url.href : "";
+    } catch (e) { return ""; } // アドレスとして読めないもの
   }
   function safeImage(u) {
     u = String(u == null ? "" : u).trim();
@@ -65,6 +77,21 @@
   function matches(item, mode, name) { return names(item[mode]).indexOf(name) !== -1; }
   function reelsOf(mode, name) { return ALL_REELS.filter(function (r) { return matches(r, mode, name) && safeLink(r.url); }); }
   function cardsOf(mode, name) { return ALL_CARDS.filter(function (c) { return matches(c, mode, name); }); }
+
+  /* ---------- リンクの確認（自分用） ----------
+     表示できないリンクのリールがあったら、レシピ名を知らせます。
+     パソコンの中のファイルを開いたときか、アドレスの最後に ?check をつけたときだけ出ます */
+  if (location.protocol === "file:" || /[?&]check/.test(location.search)) {
+    var badReels = ALL_REELS.filter(function (r) { return !safeLink(r.url); });
+    if (badReels.length) {
+      var warn = document.createElement("div");
+      warn.className = "load-error";
+      warn.innerHTML = "<b>リンクを確認してください（" + badReels.length + "件）</b>" +
+        "<p>Instagram以外のリンクか、書きまちがいがあるため、次のリールは表示していません。</p>" +
+        badReels.map(function (r) { return "<p>・" + esc(r.title || "（タイトルなし）") + "</p>"; }).join("");
+      document.querySelector("main").prepend(warn);
+    }
+  }
 
   /* ---------- お知らせ（Instagramアプリ内だけ表示） ---------- */
   var inInstagram = /Instagram/i.test(navigator.userAgent);

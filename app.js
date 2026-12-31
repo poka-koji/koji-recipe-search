@@ -337,7 +337,7 @@
     py = limit(py, img.offsetHeight, a.bottom - a.top);
     img.style.transform = zoom === 1 ? "" : "translate(" + px + "px," + py + "px) scale(" + zoom + ")";
   }
-  function resetZoom() { zoom = 1; px = py = 0; img.style.transform = ""; img.style.opacity = ""; }
+  function resetZoom() { zoom = 1; px = py = 0; img.style.transform = ""; }
 
   function fingers(e) {
     var p = e.touches[0], q = e.touches[1];
@@ -353,7 +353,7 @@
   if (vv) vv.addEventListener("resize", checkPageZoom);
   window.addEventListener("resize", function () { if (!viewer.hidden) resetZoom(); });
 
-  // 指の動き：gesture は "swipe"（切りかえ・閉じる）／"pan"（ズーム中の移動）／"pinch"（ズーム）／""（なし）
+  // 指の動き：gesture は "swipe"（左右で切りかえ）／"pan"（ズーム中の移動）／"pinch"（ズーム）／""（なし）
   var gesture = "", sx = 0, sy = 0, dx = 0, dy = 0, startPx = 0, startPy = 0;
   var pinch = null, lastTap = { time: 0, x: 0, y: 0 };
 
@@ -377,6 +377,8 @@
   }, { passive: true });
 
   viewer.addEventListener("touchmove", function (e) {
+    // LINEなどのアプリ内で、指の動きにつられてページごと閉じるのをなるべく防ぐ
+    if (gesture && e.cancelable) e.preventDefault();
     if (gesture === "pinch" && e.touches.length >= 2) {
       var f = fingers(e), a = area();
       zoom = Math.min(MAX_ZOOM, Math.max(1, pinch.zoom * f.d / pinch.d));
@@ -392,13 +394,11 @@
     if (gesture === "pan") {
       px = startPx + dx; py = startPy + dy;
       applyZoom();
-    } else if (Math.abs(dy) > Math.abs(dx) && dy > 0) {
-      img.style.transform = "translateY(" + dy + "px)";
-      img.style.opacity = String(Math.max(0.3, 1 - dy / 400));
     } else {
-      img.style.transform = "translateX(" + dx + "px)";
+      // 横に動かしたときだけ、画像がついてくる（たてのスワイプでは何もしない）
+      img.style.transform = Math.abs(dx) > Math.abs(dy) ? "translateX(" + dx + "px)" : "";
     }
-  }, { passive: true });
+  }, { passive: false });
 
   viewer.addEventListener("touchend", function (e) {
     if (!gesture) return;
@@ -420,7 +420,7 @@
     }
     lastTap.time = 0;
     if (was === "pan") return;
-    if (dy > 90 && Math.abs(dy) > Math.abs(dx)) closeViewer();
+    if (Math.abs(dy) >= Math.abs(dx)) resetZoom();
     else if (dx < -50) move(1);
     else if (dx > 50) move(-1);
     else resetZoom();

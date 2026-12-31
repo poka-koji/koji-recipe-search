@@ -269,8 +269,7 @@
     $("viewerCount").textContent = (index + 1) + " / " + cards().length;
     $("viewerPrev").disabled = index === 0;
     $("viewerNext").disabled = index === cards().length - 1;
-    img.style.transform = "";
-    img.style.opacity = "";
+    resetZoom(); // 切りかえたら、もとの大きさから
   }
 
   function openViewer(i) {
@@ -279,6 +278,7 @@
     lastFocus = document.activeElement;
     render();
     viewer.hidden = false;
+    checkPageZoom();
     document.body.style.overflow = "hidden";
     $("viewerClose").focus();
   }
@@ -315,34 +315,135 @@
     if (e.key === "ArrowRight") move(1);
   });
 
-  // スワイプ：左右で切りかえ、下で閉じる
-  var sx = 0, sy = 0, dx = 0, dy = 0, touching = false;
+  /* ズーム：2本の指で広げる、または2回タップ。ズーム中は1本の指で動かせる */
+  var stage = $("viewerStage");
+  var MAX_ZOOM = 4;
+  var zoom = 1, px = 0, py = 0; // 大きさと、ずらした量
+
+  // 画像を置ける場所（×ボタンの下からバーの上まで）と、ズーム前の画像のまん中
+  function area() {
+    var r = stage.getBoundingClientRect(), st = getComputedStyle(stage);
+    var top = r.top + parseFloat(st.paddingTop), bottom = r.bottom - parseFloat(st.paddingBottom);
+    return { left: r.left, right: r.right, top: top, bottom: bottom, cx: (r.left + r.right) / 2, cy: (top + bottom) / 2 };
+  }
+  // 画像が画面の外に行ってしまわないようにする
+  function limit(p, size, room) {
+    var max = Math.max(0, (size * zoom - room) / 2);
+    return Math.min(max, Math.max(-max, p));
+  }
+  function applyZoom() {
+    var a = area();
+    px = limit(px, img.offsetWidth, a.right - a.left);
+    py = limit(py, img.offsetHeight, a.bottom - a.top);
+    img.style.transform = zoom === 1 ? "" : "translate(" + px + "px," + py + "px) scale(" + zoom + ")";
+  }
+  function resetZoom() { zoom = 1; px = py = 0; img.style.transform = ""; img.style.opacity = ""; }
+
+  function fingers(e) {
+    var p = e.touches[0], q = e.touches[1];
+    return {
+      d: Math.max(1, Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY)),
+      x: (p.clientX + q.clientX) / 2, y: (p.clientY + q.clientY) / 2,
+    };
+  }
+
+  // 一覧をズームしたまま開いたときは、スマホのズームにまかせる（元の大きさに戻せるように）
+  var vv = window.visualViewport;
+  function checkPageZoom() { viewer.classList.toggle("page-zoomed", !!vv && vv.scale > 1.01); }
+  if (vv) vv.addEventListener("resize", checkPageZoom);
+  window.addEventListener("resize", function () { if (!viewer.hidden) resetZoom(); });
+
+  // 指の動き：gesture は "swipe"（切りかえ・閉じる）／"pan"（ズーム中の移動）／"pinch"（ズーム）／""（なし）
+  var gesture = "", sx = 0, sy = 0, dx = 0, dy = 0, startPx = 0, startPy = 0;
+  var pinch = null, lastTap = { time: 0, x: 0, y: 0 };
+
+  function startOne(t, kind) {
+    gesture = kind;
+    sx = t.clientX; sy = t.clientY; dx = dy = 0;
+    startPx = px; startPy = py;
+  }
   viewer.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1) return;
-    touching = true;
-    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = dy = 0;
+    if (viewer.classList.contains("page-zoomed")) { gesture = ""; return; }
     img.style.transition = "none";
+    if (e.touches.length === 1) {
+      startOne(e.touches[0], zoom > 1 ? "pan" : "swipe");
+    } else if (e.touches.length === 2) {
+      if (gesture === "swipe") resetZoom(); // スワイプの途中で指がふえたら、位置をもどす
+      gesture = "pinch";
+      lastTap.time = 0;
+      pinch = fingers(e);
+      pinch.zoom = zoom; pinch.px = px; pinch.py = py;
+    }
   }, { passive: true });
+
   viewer.addEventListener("touchmove", function (e) {
-    if (!touching) return;
+    if (gesture === "pinch" && e.touches.length >= 2) {
+      var f = fingers(e), a = area();
+      zoom = Math.min(MAX_ZOOM, Math.max(1, pinch.zoom * f.d / pinch.d));
+      var k = zoom / pinch.zoom; // 指のまん中にある部分が、ずれないように
+      px = f.x - a.cx - (pinch.x - a.cx - pinch.px) * k;
+      py = f.y - a.cy - (pinch.y - a.cy - pinch.py) * k;
+      applyZoom();
+      return;
+    }
+    if (gesture !== "swipe" && gesture !== "pan") return;
     dx = e.touches[0].clientX - sx;
     dy = e.touches[0].clientY - sy;
-    if (Math.abs(dy) > Math.abs(dx) && dy > 0) {
+    if (gesture === "pan") {
+      px = startPx + dx; py = startPy + dy;
+      applyZoom();
+    } else if (Math.abs(dy) > Math.abs(dx) && dy > 0) {
       img.style.transform = "translateY(" + dy + "px)";
       img.style.opacity = String(Math.max(0.3, 1 - dy / 400));
     } else {
       img.style.transform = "translateX(" + dx + "px)";
     }
   }, { passive: true });
-  viewer.addEventListener("touchend", function () {
-    if (!touching) return;
-    touching = false;
+
+  viewer.addEventListener("touchend", function (e) {
+    if (!gesture) return;
+    if (gesture === "pinch") {
+      if (e.touches.length >= 2) return;
+      if (zoom < 1.05) resetZoom();
+      // 指が1本残っていたら、そのまま動かせる（ズームしていなければ何もしない）
+      if (e.touches.length === 1 && zoom > 1) startOne(e.touches[0], "pan");
+      else { gesture = ""; img.style.transition = ""; }
+      return;
+    }
+    var was = gesture;
+    gesture = "";
     img.style.transition = "";
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { // 動かしていない＝タップ
+      if (was === "swipe") resetZoom();
+      if (e.target === img) tap();
+      return;
+    }
+    lastTap.time = 0;
+    if (was === "pan") return;
     if (dy > 90 && Math.abs(dy) > Math.abs(dx)) closeViewer();
     else if (dx < -50) move(1);
     else if (dx > 50) move(-1);
-    else { img.style.transform = ""; img.style.opacity = ""; }
+    else resetZoom();
   });
+  viewer.addEventListener("touchcancel", function () {
+    gesture = "";
+    img.style.transition = "";
+    if (zoom < 1.05) resetZoom();
+  });
+
+  // 2回タップ：その場所を大きくする／もとにもどす
+  function tap() {
+    var now = Date.now();
+    var twice = now - lastTap.time < 350 && Math.hypot(sx - lastTap.x, sy - lastTap.y) < 40;
+    lastTap = { time: twice ? 0 : now, x: sx, y: sy };
+    if (!twice) return;
+    if (zoom > 1) { resetZoom(); return; }
+    var a = area();
+    zoom = 2.5;
+    px = (sx - a.cx) * (1 - zoom);
+    py = (sy - a.cy) * (1 - zoom);
+    applyZoom();
+  }
 
   route();
 })();
